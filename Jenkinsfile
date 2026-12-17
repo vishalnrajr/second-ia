@@ -35,10 +35,10 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     bat '''
-                        docker build -t %DOCKER_USER%/shape-area:%BUILD_NUMBER% -t %DOCKER_USER%/shape-area:latest .
-                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
-                        docker push %DOCKER_USER%/shape-area:%BUILD_NUMBER%
-                        docker push %DOCKER_USER%/shape-area:latest
+                        docker build -t vishalnrajr/shape-area:%BUILD_NUMBER% -t vishalnrajr/shape-area:latest . || exit /b 1
+                        docker login -u vishalnrajr -p "%DOCKER_PASS%" || exit /b 1
+                        docker push vishalnrajr/shape-area:%BUILD_NUMBER% || exit /b 1
+                        docker push vishalnrajr/shape-area:latest || exit /b 1
                         docker logout
                     '''
                 }
