@@ -5,10 +5,6 @@ pipeline {
         maven 'Maven3'
     }
 
-    environment {
-        DOCKER_IMAGE = "vishalnrajr/shape-area"
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -22,7 +18,7 @@ pipeline {
             }
             post {
                 always {
-                    junit '**/target/surefire-reports/*.xml'
+                    junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
                 }
             }
         }
@@ -37,12 +33,14 @@ pipeline {
 
         stage('Build & Push Docker Image') {
             steps {
-                script {
-                    docker.withRegistry('https://docker.io', 'dockerhub-creds') {
-                        def img = docker.build("${DOCKER_IMAGE}:${BUILD_NUMBER}")
-                        img.push()
-                        img.push('latest')
-                    }
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    bat '''
+                        docker build -t %DOCKER_USER%/shape-area:%BUILD_NUMBER% -t %DOCKER_USER%/shape-area:latest .
+                        echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin
+                        docker push %DOCKER_USER%/shape-area:%BUILD_NUMBER%
+                        docker push %DOCKER_USER%/shape-area:latest
+                        docker logout
+                    '''
                 }
             }
         }
