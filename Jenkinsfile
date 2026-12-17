@@ -6,7 +6,7 @@ pipeline {
     }
 
     environment {
-        DOCKER_IMAGE = "YOUR_DOCKERHUB_USER/shape-area"
+        DOCKER_IMAGE = "vishalnrajr/shape-area"
     }
 
     stages {
